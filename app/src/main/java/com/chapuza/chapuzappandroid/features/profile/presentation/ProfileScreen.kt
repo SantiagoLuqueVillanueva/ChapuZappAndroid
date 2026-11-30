@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.HorizontalDivider
@@ -39,7 +40,9 @@ import com.chapuza.chapuzappandroid.core.ui.components.ChapuStatCard
 import com.chapuza.chapuzappandroid.core.ui.theme.ChapuZappAndroidTheme
 
 @Composable
-fun ProfileScreen() {
+fun ProfileScreen(
+    onFavoritesClick: () -> Unit = {},
+) {
     val name = "Adrián Gutiérrez"
     val email = "guti@correo.com"
     val initials = "AG"
@@ -100,6 +103,12 @@ fun ProfileScreen() {
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Column {
+                ChapuListItem(
+                    icon = rememberVectorPainter(Icons.Outlined.FavoriteBorder),
+                    title = "Profesionales favoritos",
+                    onClick = onFavoritesClick,
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ChapuListItem(
                     icon = painterResource(R.drawable.ic_tune),
                     title = "Ajustes",

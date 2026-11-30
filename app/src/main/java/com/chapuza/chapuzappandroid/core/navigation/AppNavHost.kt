@@ -5,10 +5,10 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.chapuza.chapuzappandroid.features.appointments.presentation.AppointmentsScreen
-import com.chapuza.chapuzappandroid.features.appointments.presentation.sampleAppointments
+import com.chapuza.chapuzappandroid.features.appointments.presentation.AppointmentsRouteScreen
 import com.chapuza.chapuzappandroid.features.auth.presentation.LoginScreen
 import com.chapuza.chapuzappandroid.features.auth.presentation.RegisterScreen
+import com.chapuza.chapuzappandroid.features.favorites.presentation.FavoritesScreen
 import com.chapuza.chapuzappandroid.features.home.presentation.HomeScreen
 import com.chapuza.chapuzappandroid.features.messages.presentation.MessagesScreen
 import com.chapuza.chapuzappandroid.features.profile.presentation.ProfileScreen
@@ -24,13 +24,22 @@ fun AppNavHost(
         modifier = modifier,
     ) {
         composable<Routes.HomeRoute> { HomeScreen() }
-        composable<Routes.AppointmentsRoute> { AppointmentsScreen(
-            appointments = sampleAppointments,
-            onAppointmentClick = {},
-            onSearchClick = {},
-        ) }
+        composable<Routes.AppointmentsRoute> {
+            AppointmentsRouteScreen(
+                onFavoritesClick = { navController.navigate(Routes.FavoritesRoute) },
+            )
+        }
         composable<Routes.MessagesRoute> { MessagesScreen() }
-        composable<Routes.ProfileRoute> { ProfileScreen() }
+        composable<Routes.ProfileRoute> {
+            ProfileScreen(
+                onFavoritesClick = { navController.navigate(Routes.FavoritesRoute) },
+            )
+        }
+        composable<Routes.FavoritesRoute> {
+            FavoritesScreen(
+                onBackClick = { navController.popBackStack() },
+            )
+        }
         composable<Routes.LoginRoute> {
             LoginScreen(
                 onLoginSuccess = {

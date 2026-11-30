@@ -22,4 +22,7 @@ sealed class Routes(val route: String) {
     object LoginRoute : Routes("login")
     @Serializable
     object RegisterRoute : Routes("register")
+
+    @Serializable
+    object FavoritesRoute : Routes("favorites")
 }
