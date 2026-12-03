@@ -8,6 +8,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.chapuza.chapuzappandroid.features.appointments.presentation.AppointmentsScreen
 import com.chapuza.chapuzappandroid.features.appointments.presentation.sampleAppointments
+import com.chapuza.chapuzappandroid.features.auth.presentation.LoginScreen
+import com.chapuza.chapuzappandroid.features.auth.presentation.RegisterScreen
 import com.chapuza.chapuzappandroid.features.booking.presentation.BookingConfirmationScreen
 import com.chapuza.chapuzappandroid.features.home.presentation.HomeScreen
 import com.chapuza.chapuzappandroid.features.messages.presentation.MessagesScreen
@@ -22,9 +24,29 @@ fun AppNavHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Routes.HomeRoute,
+        startDestination = Routes.LoginRoute,
         modifier = modifier,
     ) {
+        composable<Routes.LoginRoute> {
+            LoginScreen(
+                onLoginSuccess = {
+                    navController.navigate(Routes.HomeRoute) {
+                        popUpTo(Routes.LoginRoute) { inclusive = true }
+                    }
+                },
+                onRegisterClick = { navController.navigate(Routes.RegisterRoute) },
+            )
+        }
+        composable<Routes.RegisterRoute> {
+            RegisterScreen(
+                onRegisterSuccess = {
+                    navController.navigate(Routes.HomeRoute) {
+                        popUpTo(Routes.LoginRoute) { inclusive = true }
+                    }
+                },
+                onLoginClick = { navController.popBackStack() },
+            )
+        }
         composable<Routes.HomeRoute> {
             HomeScreen(
                 onProfessionalClick = { professionalId ->
