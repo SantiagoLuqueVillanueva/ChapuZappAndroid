@@ -6,9 +6,12 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.chapuza.chapuzappandroid.core.security.TokenCipher
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,12 +20,23 @@ import javax.inject.Singleton
 @Singleton
 class TokenStore @Inject constructor(
     private val dataStore: DataStore<Preferences>,
+    private val cipher: TokenCipher,
 ) {
     //@ApplicationContext private val context: Context) {
     private val tokenKey = stringPreferencesKey("token")
-    val token: Flow<String?> = dataStore.data.map { preferences -> preferences[tokenKey] }
+    val token: Flow<String?> = dataStore.data.map { preferences ->
+        val encrypted = preferences[tokenKey]
+        if(encrypted == null) {
+            null
+        } else {
+            val plain = withContext(Dispatchers.IO) { cipher.decrypt(encrypted) }
+            if (plain == null) clearToken()
+            plain
+        }
+    }
     suspend fun saveToken(token: String){
-        dataStore.edit { preferences -> preferences[tokenKey] = token }
+        val encrypted = withContext(Dispatchers.IO) {cipher.encrypt(token)}
+        dataStore.edit { preferences -> preferences[tokenKey] = encrypted }
     }
     suspend fun clearToken() {
         dataStore.edit { preferences -> preferences.remove(tokenKey) }

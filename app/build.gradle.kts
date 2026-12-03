@@ -76,12 +76,18 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
+    // DataStore
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serialization)
+
+    // OKHTTP
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging)
 
     implementation(libs.androidx.datastore.preferences)
 
     implementation(libs.androidx.hilt.navigation.compose)
+
+    // Tink
+    implementation(libs.tink.android)
 }
