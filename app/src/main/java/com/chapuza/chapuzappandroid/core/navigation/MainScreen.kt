@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 
@@ -13,15 +14,22 @@ import androidx.navigation.compose.rememberNavController
 fun MainScreen() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val destination = backStackEntry?.destination
-    val onAuth = destination?.hasRoute(Routes.LoginRoute::class) == true ||
-            destination?.hasRoute(Routes.RegisterRoute::class) == true
+    val currentDestination = backStackEntry?.destination
+
+    val showBottomBar = bottomNavItems.any { item ->
+        currentDestination?.hierarchy?.any { it.hasRoute(item.route::class) } == true
+    }
+
     Scaffold(
-        bottomBar = { if (!onAuth) BottomBar(navController) }
+        bottomBar = {
+            if (showBottomBar) {
+                BottomBar(navController)
+            }
+        },
     ) { innerPadding ->
         AppNavHost(
             navController = navController,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding),
         )
     }
 }

@@ -1,9 +1,6 @@
 package com.chapuza.chapuzappandroid.core.navigation
 
-import kotlinx.serialization.Serializable //Importamos el @Serializable
-
-//@Serializable convierte los objetos Route a texto para que el Navigation pueda aceptarlo como ruta
-// Declaramos los objetos necesarios para cada ruta
+import kotlinx.serialization.Serializable
 
 @Serializable
 sealed class Routes(val route: String) {
@@ -18,8 +15,19 @@ sealed class Routes(val route: String) {
 
     @Serializable
     object MessagesRoute : Routes("messages")
+
     @Serializable
     object LoginRoute : Routes("login")
+
     @Serializable
     object RegisterRoute : Routes("register")
+
+    @Serializable
+    data class ProfessionalDetailRoute(val professionalId: String) : Routes("professional_detail")
+
+    @Serializable
+    data class BookingRoute(val professionalId: String) : Routes("booking")
+
+    @Serializable
+    object SearchRoute : Routes("search")
 }
