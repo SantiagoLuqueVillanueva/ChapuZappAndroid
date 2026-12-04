@@ -4,6 +4,7 @@ import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chapuza.chapuzappandroid.features.auth.data.AuthRepository
+import com.chapuza.chapuzappandroid.features.auth.data.IAuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +29,7 @@ data class RegisterUiState(
 )
 
 @HiltViewModel
-class RegisterViewModel @Inject constructor(private val repository: AuthRepository) : ViewModel() {
+class RegisterViewModel @Inject constructor(private val repository: IAuthRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 

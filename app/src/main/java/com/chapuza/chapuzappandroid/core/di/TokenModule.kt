@@ -25,12 +25,16 @@ class TokenModule {
     @Singleton
     fun provideTokenDataStore(
         @ApplicationContext context: Context,
+        scope: CoroutineScope,
     ): DataStore<Preferences> {
         return PreferenceDataStoreFactory.create(
-            scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+            scope = scope
         )
         {
             context.preferencesDataStoreFile("auth")
         }
     }
+
+    @Provides
+    fun providesScope() = CoroutineScope(Dispatchers.IO + SupervisorJob())
 }
