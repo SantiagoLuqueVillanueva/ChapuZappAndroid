@@ -42,11 +42,13 @@ fun LoginScreen(
     onRegisterClick: () -> Unit,
     viewModel: LoginViewModel = hiltViewModel(),
 ) {
+    val form by viewModel.form.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isLoading = uiState is LoginUiStateSealed.LogginIn
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(uiState.success) {
-        if (uiState.success) onLoginSuccess()
+    LaunchedEffect(uiState) {
+        if (uiState is LoginUiStateSealed.LoogedIn) onLoginSuccess()
     }
 
     Column(
@@ -72,20 +74,20 @@ fun LoginScreen(
         )
         Spacer(Modifier.height(24.dp))
         ChapuTextField(
-            value = uiState.email,
+            value = form.email,
             onValueChange = viewModel::onEmailChange,
             label = "Correo electrónico",
             leadingIcon = Icons.Outlined.Email,
-            errorMessage = uiState.emailError,
+            errorMessage = form.emailError,
         )
         Spacer(Modifier.height(12.dp))
         ChapuTextField(
-            value = uiState.password,
+            value = form.password,
             onValueChange = viewModel::onPasswordChange,
             label = "Contraseña",
             leadingIcon = Icons.Outlined.Lock,
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            errorMessage = uiState.passwordError,
+            errorMessage = form.passwordError,
             trailingIcon = {
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     Icon(
@@ -95,9 +97,19 @@ fun LoginScreen(
                 }
             },
         )
-        uiState.error?.let {
-            Spacer(Modifier.height(8.dp))
-            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+        when (val state = uiState) {
+            is LoginUiStateSealed.Error -> {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    state.message,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
+            LoginUiStateSealed.Initial,
+            LoginUiStateSealed.LogginIn,
+            LoginUiStateSealed.LoogedIn -> Unit
         }
         ChapuButton(
             text = "He olvidado mi contraseña",
@@ -106,14 +118,14 @@ fun LoginScreen(
             onClick = {},
         )
         Spacer(Modifier.height(8.dp))
-        if (uiState.loading) {
+        if (isLoading) {
             CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(8.dp))
         }
         ChapuButton(
-            text = if (uiState.loading) "Entrando…" else "Entrar",
+            text = if (isLoading) "Entrando…" else "Entrar",
             onClick = viewModel::login,
-            enabled = !uiState.loading,
+            enabled = !isLoading,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.weight(1f))
