@@ -37,10 +37,12 @@ fun RegisterScreen(
     onLoginClick: () -> Unit,
     viewModel: RegisterViewModel = hiltViewModel(),
 ) {
+    val form by viewModel.form.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isLoading = uiState is RegisterUiStateSealed.Registering
 
-    LaunchedEffect(uiState.success) {
-        if (uiState.success) onRegisterSuccess()
+    LaunchedEffect(uiState) {
+        if (uiState is RegisterUiStateSealed.Registered) onRegisterSuccess()
     }
 
     Column(
@@ -58,52 +60,61 @@ fun RegisterScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             ChapuTextField(
-                value = uiState.nombre,
+                value = form.nombre,
                 onValueChange = viewModel::onNombreChange,
                 label = "Nombre y apellidos",
                 leadingIcon = Icons.Outlined.Person,
-                errorMessage = uiState.nombreError,
+                errorMessage = form.nombreError,
             )
             ChapuTextField(
-                value = uiState.email,
+                value = form.email,
                 onValueChange = viewModel::onEmailChange,
                 label = "Correo electrónico",
                 leadingIcon = Icons.Outlined.Email,
-                errorMessage = uiState.emailError,
+                errorMessage = form.emailError,
             )
             ChapuTextField(
-                value = uiState.password,
+                value = form.password,
                 onValueChange = viewModel::onPasswordChange,
                 label = "Contraseña (mín. 8 caracteres)",
                 leadingIcon = Icons.Outlined.Lock,
                 visualTransformation = PasswordVisualTransformation(),
-                errorMessage = uiState.passwordError,
+                errorMessage = form.passwordError,
             )
             ChapuTextField(
-                value = uiState.confirmPassword,
+                value = form.confirmPassword,
                 onValueChange = viewModel::onConfirmChange,
                 label = "Repetir contraseña",
                 leadingIcon = Icons.Outlined.Lock,
                 visualTransformation = PasswordVisualTransformation(),
-                errorMessage = uiState.confirmError,
+                errorMessage = form.confirmError,
             )
             ChapuTextField(
-                value = uiState.direccion,
+                value = form.direccion,
                 onValueChange = viewModel::onDireccionChange,
                 label = "Dirección",
                 leadingIcon = Icons.Outlined.Place,
             )
-            uiState.error?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            when (val state = uiState) {
+                is RegisterUiStateSealed.Error ->
+                    Text(
+                        state.message,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+
+                RegisterUiStateSealed.Initial,
+                RegisterUiStateSealed.Registering,
+                RegisterUiStateSealed.Registered -> Unit
             }
-            if (uiState.loading) {
+            if (isLoading) {
                 CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
             }
         }
         ChapuButton(
-            text = if (uiState.loading) "Creando cuenta…" else "Crear cuenta",
+            text = if (isLoading) "Creando cuenta…" else "Crear cuenta",
             onClick = viewModel::register,
-            enabled = !uiState.loading,
+            enabled = !isLoading,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
