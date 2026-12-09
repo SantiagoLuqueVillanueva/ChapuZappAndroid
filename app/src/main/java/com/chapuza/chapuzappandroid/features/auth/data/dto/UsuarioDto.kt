@@ -1,8 +1,5 @@
 package com.chapuza.chapuzappandroid.features.auth.data.dto
 
-import kotlinx.serialization.Serializable
-
-@Serializable
 data class UsuarioDto(
     val idUsuario: Int,
     val nombre: String,
