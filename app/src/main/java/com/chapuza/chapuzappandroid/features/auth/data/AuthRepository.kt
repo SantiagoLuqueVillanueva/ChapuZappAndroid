@@ -20,7 +20,7 @@ class AuthRepository @Inject constructor(
         remote.login(email, password)
         .onSuccess {response ->
             local.saveToken(response.token)
-            _user.value = Result.success(response.usuario.usuario)
+            _user.value = Result.success(response.usuario)
         }
         .onFailure { e ->
             _user.value = Result.failure(e)
