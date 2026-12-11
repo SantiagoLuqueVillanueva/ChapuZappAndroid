@@ -10,15 +10,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,66 +27,91 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chapuza.chapuzappandroid.R
 import com.chapuza.chapuzappandroid.core.ui.components.ChapuAvatar
+import com.chapuza.chapuzappandroid.core.ui.components.ChapuEmptyState
 import com.chapuza.chapuzappandroid.core.ui.components.ChapuListItem
 import com.chapuza.chapuzappandroid.core.ui.components.ChapuStatCard
 import com.chapuza.chapuzappandroid.core.ui.theme.ChapuZappAndroidTheme
+import com.chapuza.chapuzappandroid.features.auth.data.dto.UsuarioDto
 
 @Composable
-fun ProfileScreen() {
-    val name = "Adrián Gutiérrez"
-    val email = "guti@correo.com"
-    val initials = "AG"
+fun ProfileScreen(
+    onSettingsClick: () -> Unit,
+    viewModel: ProfileViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    when (val state = uiState) {
+        ProfileUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        is ProfileUiState.Error -> ChapuEmptyState(
+            icon = Icons.Outlined.CloudOff,
+            title = "Algo ha fallado",
+            message = state.message,
+            onClick = viewModel::loadProfile,
+            buttonText = "Reintentar",
+        )
+        is ProfileUiState.Success -> ProfileContent(
+            usuario = state.usuario,
+            onSettingsClick = onSettingsClick,
+        )
+    }
+}
+
+@Composable
+private fun ProfileContent(
+    usuario: UsuarioDto,
+    onSettingsClick: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(
-                rememberScrollState()
-            )
-            .padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text("Perfil", style = MaterialTheme.typography.headlineMedium)
         Surface(
             color = MaterialTheme.colorScheme.primaryContainer,
             shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 ChapuAvatar(
-                    name = "Adrián Gutiérrez",
+                    name = usuario.nombre,
                     size = 56.dp,
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(name, style = MaterialTheme.typography.titleLarge)
+                    Text(usuario.nombre, style = MaterialTheme.typography.titleLarge)
                     Text(
-                        email,
+                        usuario.email,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Surface(
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 ) {
                     IconButton(onClick = {}) {
-                        Icon(
-                            Icons.Outlined.Edit,
-                            contentDescription = "Editar perfil"
-                        )
+                        Icon(Icons.Outlined.Edit, contentDescription = "Editar perfil")
                     }
                 }
             }
-
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ChapuStatCard("12", "Citas", Modifier.weight(1f))
@@ -103,7 +129,7 @@ fun ProfileScreen() {
                 ChapuListItem(
                     icon = painterResource(R.drawable.ic_tune),
                     title = "Ajustes",
-                    onClick = {},
+                    onClick = onSettingsClick,
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ChapuListItem(
@@ -133,6 +159,9 @@ fun ProfileScreen() {
 @Composable
 private fun ProfileScreenPreview() {
     ChapuZappAndroidTheme {
-        ProfileScreen()
+        ProfileContent(
+            usuario = UsuarioDto(1, "Adrián Gutiérrez", "guti@correo.com", "CLIENTE", "2026-12-11"),
+            onSettingsClick = {},
+        )
     }
 }

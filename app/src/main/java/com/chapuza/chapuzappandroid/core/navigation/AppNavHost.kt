@@ -16,10 +16,12 @@ import com.chapuza.chapuzappandroid.features.messages.presentation.MessagesScree
 import com.chapuza.chapuzappandroid.features.professional_detail.presentation.ProfessionalDetailScreen
 import com.chapuza.chapuzappandroid.features.profile.presentation.ProfileScreen
 import com.chapuza.chapuzappandroid.features.search.presentation.SearchScreen
+import com.chapuza.chapuzappandroid.features.settings.presentation.SettingsScreen
 
 @Composable
 fun AppNavHost(
     navController: NavHostController,
+    startDestination: Routes,
     modifier: Modifier = Modifier,
 ) {
     NavHost(
@@ -79,6 +81,17 @@ fun AppNavHost(
                 },
             )
         }
+
+        composable<Routes.ProfileRoute> {
+            ProfileScreen(
+                onSettingsClick = { navController.navigate(Routes.SettingsRoute) },
+            )
+        }
+        composable<Routes.SettingsRoute> {
+            SettingsScreen(
+                onBack = { navController.popBackStack() },
+            )
+        }
         composable<Routes.BookingRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<Routes.BookingRoute>()
             val (name, service, price) = when (route.professionalId) {
@@ -111,9 +124,6 @@ fun AppNavHost(
         }
         composable<Routes.MessagesRoute> {
             MessagesScreen()
-        }
-        composable<Routes.ProfileRoute> {
-            ProfileScreen()
         }
     }
 }
