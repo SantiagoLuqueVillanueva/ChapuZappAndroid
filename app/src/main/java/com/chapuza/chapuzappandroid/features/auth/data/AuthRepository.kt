@@ -7,6 +7,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 
 class AuthRepository @Inject constructor(
     private val remote: IAuthRemoteDataSource,
@@ -29,5 +30,12 @@ class AuthRepository @Inject constructor(
 
     override suspend fun register(nombre: String, email: String, password: String): Result<UsuarioDto> {
         return remote.register(nombre, email, password)
+    }
+
+    override val isLoggedIn: Flow<Boolean> = local.token.map { it != null }
+
+    override suspend fun logout() {
+        local.clearToken()
+        _user.value = Result.failure(UserIsNotLoggedInException())
     }
 }
