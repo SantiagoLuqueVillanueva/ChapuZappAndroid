@@ -42,7 +42,7 @@ fun AppointmentCard(appointment: Appointment, onClick: () -> Unit, modifier: Mod
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(appointment.service, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "${appointment.professionalName} · ${appointment.sector}",
+                    appointment.professionalName,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
