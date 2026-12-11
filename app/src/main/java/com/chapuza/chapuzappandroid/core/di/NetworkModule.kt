@@ -2,6 +2,7 @@ package com.chapuza.chapuzappandroid.core.di
 
 import com.chapuza.chapuzappandroid.BuildConfig
 import com.chapuza.chapuzappandroid.features.auth.data.remote.AuthApi
+import com.chapuza.chapuzappandroid.features.professionals.data.remote.ProfessionalsApi
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Module
@@ -48,5 +49,11 @@ object NetworkModule {
     @Singleton
     fun provideAuthApi(retrofit: Retrofit): AuthApi {
         return retrofit.create(AuthApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideProfessionalsApi(retrofit: Retrofit): ProfessionalsApi {
+        return retrofit.create(ProfessionalsApi::class.java)
     }
 }

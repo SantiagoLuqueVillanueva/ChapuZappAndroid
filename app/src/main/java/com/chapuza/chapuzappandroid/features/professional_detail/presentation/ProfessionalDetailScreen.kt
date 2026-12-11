@@ -21,6 +21,8 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,7 +30,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,11 +44,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chapuza.chapuzappandroid.R
 import com.chapuza.chapuzappandroid.core.ui.components.ChapuButton
+import com.chapuza.chapuzappandroid.core.ui.components.ChapuEmptyState
 import com.chapuza.chapuzappandroid.core.ui.components.ChapuSegmentedControl
 import com.chapuza.chapuzappandroid.core.ui.components.ChapuTopBar
 import com.chapuza.chapuzappandroid.core.ui.theme.ChapuZappAndroidTheme
+import com.chapuza.chapuzappandroid.features.professionals.data.dto.HorarioDto
+import com.chapuza.chapuzappandroid.features.professionals.data.dto.ProfesionalDetalleDto
+import com.chapuza.chapuzappandroid.features.professionals.data.dto.SectorDto
+import com.chapuza.chapuzappandroid.features.professionals.data.dto.ServicioDto
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.platform.LocalContext
@@ -57,69 +68,34 @@ fun ProfessionalDetailScreen(
     onBack: () -> Unit = {},
     onBookClick: (String) -> Unit = {},
     modifier: Modifier = Modifier,
+    viewModel: ProfessionalDetailViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(professionalId) {
+        viewModel.loadProfessional(professionalId)
+    }
+
+    ProfessionalDetailContent(
+        uiState = uiState,
+        onBack = onBack,
+        onRetry = viewModel::retry,
+        onBookClick = { onBookClick(professionalId) },
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun ProfessionalDetailContent(
+    uiState: ProfessionalDetailUiStateSealed,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    onBookClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var isFavorite by remember { mutableStateOf(false) }
-    val phone = "952123456" // TODO: sustituir por el teléfono real cuando venga del backend
+    var selectedTab by remember { mutableIntStateOf(0) }
     val context = LocalContext.current
-
-    // Datos según el id recibido
-    val professionalName: String
-    val professionalJob: String
-    val professionalRating: String
-    val professionalReviews: String
-    val professionalLocation: String
-    val professionalServices: List<Triple<String, String, String>>
-
-    when (professionalId) {
-        "2" -> {
-            professionalName = "Laura R."
-            professionalJob = "Electricidad · 6 años de experiencia"
-            professionalRating = "4,8"
-            professionalReviews = "(94 reseñas)"
-            professionalLocation = "Campanillas, Málaga · a 0,4 km de ti"
-            professionalServices = listOf(
-                Triple("Instalación de enchufe", "Material incluido · 30 min", "30 €"),
-                Triple("Revisión de cuadro eléctrico", "Diagnóstico y boletín", "70 €"),
-                Triple("Instalación de lámpara", "Montaje y conexión", "40 €"),
-            )
-        }
-        "3" -> {
-            professionalName = "Marta S."
-            professionalJob = "Pintura · 5 años de experiencia"
-            professionalRating = "4,8"
-            professionalReviews = "(76 reseñas)"
-            professionalLocation = "Teatinos, Málaga · a 0,9 km de ti"
-            professionalServices = listOf(
-                Triple("Pintar habitación", "Hasta 12 m² con pintura", "120 €"),
-                Triple("Reparar humedades", "Tratamiento y sellado", "80 €"),
-                Triple("Alisar pared", "Por metro cuadrado", "20 €"),
-            )
-        }
-        "4" -> {
-            professionalName = "Pablo G."
-            professionalJob = "Carpintería · 10 años de experiencia"
-            professionalRating = "4,7"
-            professionalReviews = "(112 reseñas)"
-            professionalLocation = "Málaga Centro · a 1,2 km de ti"
-            professionalServices = listOf(
-                Triple("Montaje de mueble", "Tipo kit / estantería", "45 €"),
-                Triple("Ajuste de puerta", "Cepillado y bisagras", "35 €"),
-                Triple("Instalación de cerradura", "Cerradura de seguridad", "65 €"),
-            )
-        }
-        else -> {
-            professionalName = "Javier Moreno"
-            professionalJob = "Fontanero · 8 años de experiencia"
-            professionalRating = "4,9"
-            professionalReviews = "(128 reseñas)"
-            professionalLocation = "Campanillas, Málaga · a 0,4 km de ti"
-            professionalServices = listOf(
-                Triple("Cambio de grifo", "Instalación · 45–60 min", "45 €"),
-                Triple("Reparación de fuga", "Diagnóstico incluido", "55 €"),
-                Triple("Desatasco de lavabo", "Limpieza y revisión", "60 €"),
-            )
-        }
-    }
     val tabs = listOf(
         stringResource(R.string.professional_tab_prices),
         stringResource(R.string.professional_tab_reviews),
@@ -145,6 +121,57 @@ fun ProfessionalDetailScreen(
                 }
             },
         )
+
+        when (uiState) {
+            is ProfessionalDetailUiStateSealed.Loading -> {
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            is ProfessionalDetailUiStateSealed.Empty -> {
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ChapuEmptyState(
+                        icon = Icons.Filled.Person,
+                        title = "Profesional no encontrado",
+                        message = "No hemos encontrado información para este profesional",
+                        buttonText = "Volver",
+                        onClick = onBack,
+                    )
+                }
+            }
+
+            is ProfessionalDetailUiStateSealed.Error -> {
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ChapuEmptyState(
+                        icon = Icons.Outlined.Warning,
+                        title = "Error al cargar el perfil",
+                        message = uiState.message,
+                        buttonText = "Reintentar",
+                        onClick = onRetry,
+                    )
+                }
+            }
+
+            is ProfessionalDetailUiStateSealed.Success -> {
+                val pro = uiState.professional
+                val phone = pro.telefono ?: "952123456"
+                val professionalName = pro.nombre
+                val professionalJob = pro.sector.nombre
+                val professionalRating = String.format("%.1f", pro.valoracionMedia)
+                val professionalLocation = listOfNotNull(
+                    pro.direccion?.takeIf { it.isNotBlank() },
+                    pro.ciudad?.takeIf { it.isNotBlank() },
+                ).joinToString(" · ").ifBlank { "Ubicación no disponible" }
 
         // Contenido con scroll
         Column(
@@ -196,7 +223,7 @@ fun ProfessionalDetailScreen(
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = "$professionalRating $professionalReviews",
+                            text = professionalRating,
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Medium,
                         )
@@ -256,59 +283,101 @@ fun ProfessionalDetailScreen(
                 }
             }
 
-            // Pestañas (esqueleto visual con selección fija en Precios)
+            // Pestañas
             ChapuSegmentedControl(
                 options = tabs,
-                selectedIndex = 0,
-                onSelect = {},
+                selectedIndex = selectedTab,
+                onSelect = { selectedTab = it },
                 selectedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                 selectedContentColor = MaterialTheme.colorScheme.onSurface,
             )
 
-            // Tarjeta de servicios con filas clickables
+            // Tarjeta de servicios / reseñas / agenda
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    professionalServices.forEachIndexed { index, (title, description, price) ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(onClick = {})
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                Text(
-                                    text = title,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                                Text(
-                                    text = description,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                when (selectedTab) {
+                    0 -> {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            pro.servicios.forEachIndexed { index, servicio ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable(onClick = {})
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        Text(
+                                            text = servicio.nombre,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                        Text(
+                                            text = servicio.descripcion?.takeIf { it.isNotBlank() } ?: "${servicio.duracionMin} min",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    Text(
+                                        text = "${servicio.precio.toInt()} €",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 18.sp,
+                                    )
+                                }
+                                if (index < pro.servicios.lastIndex) {
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant,
+                                        thickness = 1.dp,
+                                    )
+                                }
                             }
-                            Text(
-                                text = price,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp,
-                            )
                         }
-                        if (index < professionalServices.lastIndex) {
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                                thickness = 1.dp,
-                            )
+                    }
+
+                    1 -> {
+                        Text(
+                            text = "Valoración media: $professionalRating ★",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                    }
+
+                    else -> {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            pro.horarios.forEachIndexed { index, horario ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Text(
+                                        text = dayName(horario.diaSemana),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Text(
+                                        text = "${horario.horaInicio} - ${horario.horaFin}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                if (index < pro.horarios.lastIndex) {
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant,
+                                        thickness = 1.dp,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -354,17 +423,48 @@ fun ProfessionalDetailScreen(
 
             ChapuButton(
                 text = stringResource(R.string.professional_action_book),
-                onClick = { onBookClick(professionalId) },
+                onClick = onBookClick,
                 modifier = Modifier.weight(1f),
             )
         }
+            }
+        }
     }
+}
+
+private fun dayName(diaSemana: Int): String = when (diaSemana) {
+    1 -> "Lunes"
+    2 -> "Martes"
+    3 -> "Miércoles"
+    4 -> "Jueves"
+    5 -> "Viernes"
+    6 -> "Sábado"
+    7 -> "Domingo"
+    else -> "Día $diaSemana"
 }
 
 @Preview(showBackground = true, showSystemUi = true, locale = "es")
 @Composable
 private fun ProfessionalDetailScreenPreview() {
     ChapuZappAndroidTheme {
-        ProfessionalDetailScreen()
+        ProfessionalDetailContent(
+            uiState = ProfessionalDetailUiStateSealed.Success(
+                ProfesionalDetalleDto(
+                    idProfesional = 1,
+                    nombre = "Javier Moreno",
+                    ciudad = "Málaga",
+                    direccion = "Calle Larios 10",
+                    sector = SectorDto(1, "Fontanería"),
+                    valoracionMedia = 4.9,
+                    servicios = listOf(
+                        ServicioDto(1, "Cambio de grifo", "Instalación · 45–60 min", 45.0, 60),
+                    ),
+                    horarios = listOf(HorarioDto(1, 1, "09:00", "14:00")),
+                ),
+            ),
+            onBack = {},
+            onRetry = {},
+            onBookClick = {},
+        )
     }
 }
