@@ -7,7 +7,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.chapuza.chapuzappandroid.features.appointments.presentation.AppointmentsScreen
-import com.chapuza.chapuzappandroid.features.appointments.presentation.sampleAppointments
 import com.chapuza.chapuzappandroid.features.auth.presentation.LoginScreen
 import com.chapuza.chapuzappandroid.features.auth.presentation.RegisterScreen
 import com.chapuza.chapuzappandroid.features.booking.presentation.BookingConfirmationScreen
@@ -114,8 +113,7 @@ fun AppNavHost(
             )
         }
         composable<Routes.AppointmentsRoute> {
-            AppointmentsScreen(
-                appointments = sampleAppointments,
+            AppointmentsScreen (
                 onAppointmentClick = {},
                 onSearchClick = {
                     navController.navigate(Routes.SearchRoute)

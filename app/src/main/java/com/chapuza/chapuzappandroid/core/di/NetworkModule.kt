@@ -3,6 +3,7 @@ package com.chapuza.chapuzappandroid.core.di
 import com.chapuza.chapuzappandroid.BuildConfig
 import com.chapuza.chapuzappandroid.core.data.remote.AuthInterceptor
 import com.chapuza.chapuzappandroid.core.data.remote.UsersApi
+import com.chapuza.chapuzappandroid.features.appointments.data.remote.CitasApi
 import com.chapuza.chapuzappandroid.features.auth.data.remote.AuthApi
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
@@ -59,5 +60,11 @@ object NetworkModule {
     @Singleton
     fun provideUsersApi(retrofit: Retrofit): UsersApi {
         return retrofit.create(UsersApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideCitasApi(retrofit: Retrofit): CitasApi {
+        return retrofit.create(CitasApi::class.java)
     }
 }
