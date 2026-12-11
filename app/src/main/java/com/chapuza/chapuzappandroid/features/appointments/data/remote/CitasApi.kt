@@ -4,6 +4,7 @@ import com.chapuza.chapuzappandroid.features.appointments.data.dto.CitaDetalleDt
 import com.chapuza.chapuzappandroid.features.appointments.data.dto.CitaDto
 import com.chapuza.chapuzappandroid.features.appointments.data.dto.DisponibilidadDto
 import com.chapuza.chapuzappandroid.features.appointments.data.dto.NuevaCitaRequest
+import com.chapuza.chapuzappandroid.features.appointments.data.dto.ProfesionalReservaDto
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PATCH
@@ -26,4 +27,7 @@ interface CitasApi {
 
     @PATCH("api/citas/{id}/cancelar")
     suspend fun cancelarCita(@Path("id") id: Int): CitaDto
+
+    @GET("api/profesionales/{id}")
+    suspend fun getProfesional(@Path("id") id: Int): ProfesionalReservaDto
 }

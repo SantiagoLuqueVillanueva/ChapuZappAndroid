@@ -24,36 +24,34 @@ class AppointmentsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<AppointmentsUiState>(AppointmentsUiState.Loading)
     val uiState: StateFlow<AppointmentsUiState> = _uiState.asStateFlow()
 
-    // Cita pendiente de confirmar su cancelación (null = no hay diálogo)
     private val _appointmentToCancel = MutableStateFlow<Appointment?>(null)
     val appointmentToCancel: StateFlow<Appointment?> = _appointmentToCancel.asStateFlow()
 
-    // Mensaje de error puntual (por ejemplo, al fallar una cancelación)
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
     private var isCancelling = false
-
-    init {
-        loadAppointments()
-    }
 
     fun loadAppointments() {
         _uiState.value = AppointmentsUiState.Loading
         viewModelScope.launch { fetchAppointments() }
     }
 
+    fun refresh() {
+        viewModelScope.launch { fetchAppointments() }
+    }
+
     private suspend fun fetchAppointments() {
         repository.getMisCitas()
             .onSuccess { citas ->
-                // Las fechas ISO en UTC se ordenan bien como texto
                 val appointments = citas.sortedBy { it.inicio }.map { it.toAppointment() }
                 val (upcoming, past) = appointments.partition { it.isUpcoming }
-                // Próximas: la más cercana primero. Historial: la más reciente primero.
                 _uiState.value = AppointmentsUiState.Success(upcoming + past.reversed())
             }
             .onFailure { e ->
-                _uiState.value = AppointmentsUiState.Error(citasErrorMessage(e))
+                if (_uiState.value !is AppointmentsUiState.Success) {
+                    _uiState.value = AppointmentsUiState.Error(citasErrorMessage(e))
+                }
             }
     }
 

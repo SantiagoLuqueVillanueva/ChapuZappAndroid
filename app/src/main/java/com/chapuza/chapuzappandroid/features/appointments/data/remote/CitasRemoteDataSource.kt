@@ -4,6 +4,7 @@ import com.chapuza.chapuzappandroid.features.appointments.data.dto.CitaDetalleDt
 import com.chapuza.chapuzappandroid.features.appointments.data.dto.CitaDto
 import com.chapuza.chapuzappandroid.features.appointments.data.dto.DisponibilidadDto
 import com.chapuza.chapuzappandroid.features.appointments.data.dto.NuevaCitaRequest
+import com.chapuza.chapuzappandroid.features.appointments.data.dto.ProfesionalReservaDto
 import javax.inject.Inject
 
 class CitasRemoteDataSource @Inject constructor(
@@ -34,6 +35,13 @@ class CitasRemoteDataSource @Inject constructor(
     override suspend fun cancelarCita(idCita: Int): Result<CitaDto> =
         try {
             Result.success(api.cancelarCita(idCita))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+
+    override suspend fun getProfesional(id: Int): Result<ProfesionalReservaDto> =
+        try {
+            Result.success(api.getProfesional(id))
         } catch (e: Exception) {
             Result.failure(e)
         }
