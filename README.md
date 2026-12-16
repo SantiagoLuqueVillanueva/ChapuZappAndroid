@@ -1,5 +1,8 @@
 # ChapuZapp · Android
 
+## No tiene ninguna base de datos local
+Debería tener alguna funcionalidad Offline y para ello necesitas una BBDD
+
 App Android de ChapuZapp: busca y contrata profesionales por sector, consulta sus horarios y tarifas, chatea con ellos y gestiona tus citas. Proyecto intermodular de 2º DAM (Sanchez, Santi y Guti).
 
 ## Estado

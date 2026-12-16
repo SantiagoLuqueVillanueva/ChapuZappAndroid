@@ -1,11 +1,12 @@
 package com.chapuza.chapuzappandroid.features.appointments.data.remote
 
+import com.chapuza.chapuzappandroid.core.data.remote.ChapuzappApi
 import com.chapuza.chapuzappandroid.features.appointments.data.dto.CitaDetalleDto
 import com.chapuza.chapuzappandroid.features.appointments.data.dto.CitaDto
 import javax.inject.Inject
 
 class CitasRemoteDataSource @Inject constructor(
-    private val api: CitasApi,
+    private val api: ChapuzappApi,
 ) : ICitasRemoteDataSource {
 
     override suspend fun getMisCitas(tipo: String?): Result<List<CitaDetalleDto>> =

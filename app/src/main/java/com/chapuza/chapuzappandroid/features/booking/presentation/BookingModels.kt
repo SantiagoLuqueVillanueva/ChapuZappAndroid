@@ -1,5 +1,7 @@
 package com.chapuza.chapuzappandroid.features.booking.presentation
 
+// TODO Los modelos estan enterrados en la presentación y debería tener su propio paquete en data
+
 data class BookingService(
     val id: Int,
     val name: String,
