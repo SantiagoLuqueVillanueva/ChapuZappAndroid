@@ -30,4 +30,6 @@ sealed class Routes(val route: String) {
 
     @Serializable
     object SearchRoute : Routes("search")
+    @Serializable
+    object SettingsRoute : Routes("settings")
 }

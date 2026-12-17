@@ -1,5 +1,6 @@
 package com.chapuza.chapuzappandroid.features.auth.data.remote
 
+import com.chapuza.chapuzappandroid.core.data.remote.ChapuzappApi
 import com.chapuza.chapuzappandroid.features.auth.data.dto.LoginRequest
 import com.chapuza.chapuzappandroid.features.auth.data.dto.LoginResponse
 import com.chapuza.chapuzappandroid.features.auth.data.dto.RegisterRequest
@@ -7,7 +8,8 @@ import com.chapuza.chapuzappandroid.features.auth.data.dto.UsuarioDto
 import javax.inject.Inject
 
 class AuthRemoteDataSource @Inject constructor(
-    private val api: AuthApi,
+    //private val api: AuthApi,
+    private val api: ChapuzappApi,
 ) : IAuthRemoteDataSource {
 
     override suspend fun login(email: String, password: String): Result<LoginResponse> =

@@ -1,4 +1,4 @@
- package com.chapuza.chapuzappandroid.features.booking.presentation
+package com.chapuza.chapuzappandroid.features.booking.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,11 +19,7 @@ import com.chapuza.chapuzappandroid.core.ui.theme.ChapuZappAndroidTheme
 
 @Composable
 fun BookingConfirmationScreen(
-    professionalName: String,
-    service: String,
-    price: Int,
-    dateTime: String,
-    address: String,
+    confirmation: BookingConfirmation,
     onViewAppointments: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -46,17 +42,17 @@ fun BookingConfirmationScreen(
                 textAlign = TextAlign.Center,
             )
             Text(
-                "${professionalName.substringBefore(" ")} recibirá tu reserva ahora mismo.", // TODO: pasar a strings.xml
+                "${confirmation.professionalName.substringBefore(" ")} recibirá tu reserva ahora mismo.", // TODO: pasar a strings.xml
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             BookingConfirmationSummary(
-                professionalName = professionalName,
-                service = service,
-                price = price,
-                dateTime = dateTime,
-                address = address,
+                professionalName = confirmation.professionalName,
+                service = confirmation.service,
+                price = confirmation.price,
+                dateTime = confirmation.dateTime,
+                address = confirmation.address,
             )
         }
         ChapuButton(
@@ -69,14 +65,16 @@ fun BookingConfirmationScreen(
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 780)
 @Composable
-fun BookingConfirmationScreenPreview() {
+private fun BookingConfirmationScreenPreview() {
     ChapuZappAndroidTheme {
         BookingConfirmationScreen(
-            professionalName = "Javier Moreno",
-            service = "Cambio de grifo",
-            price = 45,
-            dateTime = "Jue, 15 oct · 17:00",
-            address = "Calle Alan Turing, 12 · 2.º B",
+            confirmation = BookingConfirmation(
+                professionalName = "Javier Moreno",
+                service = "Cambio de grifo",
+                price = 45,
+                dateTime = "Jue, 15 oct · 17:00",
+                address = "Calle Alan Turing, 12 · 2.º B",
+            ),
             onViewAppointments = {},
         )
     }
