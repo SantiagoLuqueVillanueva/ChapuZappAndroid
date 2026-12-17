@@ -1,5 +1,6 @@
 package com.chapuza.chapuzappandroid.features.appointments.presentation
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,10 +14,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -31,6 +34,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,11 +42,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chapuza.chapuzappandroid.core.data.local.entity.FavoriteProfessionalEntity
+import com.chapuza.chapuzappandroid.core.ui.components.ChapuButton
+import com.chapuza.chapuzappandroid.core.ui.components.ChapuButtonVariant
 import com.chapuza.chapuzappandroid.core.ui.components.ChapuEmptyState
 import com.chapuza.chapuzappandroid.core.ui.components.ChapuSegmentedControl
 import com.chapuza.chapuzappandroid.core.ui.theme.ChapuZappAndroidTheme
@@ -51,7 +61,7 @@ import com.chapuza.chapuzappandroid.core.ui.theme.ChapuZappAndroidTheme
 fun AppointmentsRouteScreen(
     onFavoritesClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: AppointmentsViewModel = hiltViewModel(),
+    viewModel: LocalAppointmentsViewModel = hiltViewModel(),
 ) {
     val localAppointments by viewModel.appointments.collectAsState()
     val professionals by viewModel.favoriteProfessionals.collectAsState()
@@ -60,7 +70,7 @@ fun AppointmentsRouteScreen(
     var editingItem by remember { mutableStateOf<LocalAppointmentUi?>(null) }
 
     Box(modifier = modifier.fillMaxSize()) {
-        AppointmentsScreen(
+        AppointmentsContent(
             appointments = localAppointments.map { it.appointment },
             onAppointmentClick = { clicked ->
                 editingItem = localAppointments.firstOrNull { it.id.toInt() == clicked.id }
@@ -163,9 +173,84 @@ fun AppointmentsRouteScreen(
 
 @Composable
 fun AppointmentsScreen(
+    onAppointmentClick: (Appointment) -> Unit,
+    onSearchClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: AppointmentsViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val appointmentToCancel by viewModel.appointmentToCancel.collectAsStateWithLifecycle()
+    val message by viewModel.message.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.refresh()
+    }
+
+    LaunchedEffect(message) {
+        message?.let {
+            Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+            viewModel.onMessageShown()
+        }
+    }
+
+    when (val state = uiState) {
+        AppointmentsUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+
+        is AppointmentsUiState.Error -> ChapuEmptyState(
+            icon = Icons.Outlined.CloudOff,
+            title = "Algo ha fallado", // TODO: pasar a strings.xml
+            message = state.message,
+            onClick = viewModel::loadAppointments,
+            buttonText = "Reintentar", // TODO: pasar a strings.xml
+        )
+
+        is AppointmentsUiState.Success -> AppointmentsContent(
+            appointments = state.appointments,
+            onAppointmentClick = onAppointmentClick,
+            onSearchClick = onSearchClick,
+            onCancelClick = viewModel::onCancelClick,
+            modifier = modifier,
+        )
+    }
+
+    appointmentToCancel?.let { appointment ->
+        AlertDialog(
+            onDismissRequest = viewModel::onCancelDismiss,
+            title = { Text("¿Cancelar la cita?") }, // TODO: pasar a strings.xml
+            text = {
+                Text(
+                    "Se cancelará «${appointment.service}» con ${appointment.professionalName} " +
+                            "(${appointment.date}). Esta acción no se puede deshacer.", // TODO: pasar a strings.xml
+                )
+            },
+            confirmButton = {
+                ChapuButton(
+                    text = "Sí, cancelar", // TODO: pasar a strings.xml
+                    onClick = viewModel::confirmCancel,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            dismissButton = {
+                ChapuButton(
+                    text = "Volver", // TODO: pasar a strings.xml
+                    onClick = viewModel::onCancelDismiss,
+                    variant = ChapuButtonVariant.Secondary,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+        )
+    }
+}
+
+@Composable
+fun AppointmentsContent(
     appointments: List<Appointment>,
     onAppointmentClick: (Appointment) -> Unit,
     onSearchClick: () -> Unit,
+    onCancelClick: ((Appointment) -> Unit)? = null,
     modifier: Modifier = Modifier,
     onFavoritesClick: (() -> Unit)? = null,
     onDeleteClick: ((Appointment) -> Unit)? = null,
@@ -205,12 +290,10 @@ fun AppointmentsScreen(
             ChapuEmptyState(
                 icon = Icons.Outlined.DateRange,
                 title = if (selectedTab == 0) "No tienes citas próximas" else "Aún no tienes historial",
-                message = "Cuando guardes o reserves con un profesional, verás tus citas aquí",
-                buttonText = "Nueva cita",
+                message = "Cuando reserves con un profesional, verás tus citas aquí",
+                buttonText = "Buscar profesional",
                 onClick = onSearchClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 48.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 48.dp),
             )
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -229,6 +312,11 @@ fun AppointmentsScreen(
                         AppointmentCard(
                             appointment = appointment,
                             onClick = { onAppointmentClick(appointment) },
+                            onCancel = if (appointment.isUpcoming && onCancelClick != null) {
+                                { onCancelClick(appointment) }
+                            } else {
+                                null
+                            },
                             modifier = Modifier.weight(1f),
                         )
                         if (onDeleteClick != null) {
@@ -407,10 +495,23 @@ private fun AppointmentFormDialog(
 @Composable
 fun AppointmentsScreenPreview() {
     ChapuZappAndroidTheme {
-        AppointmentsScreen(
+        AppointmentsContent(
             appointments = sampleAppointments,
             onAppointmentClick = {},
             onSearchClick = {},
+            onCancelClick = {},
+        )
+    }
+}
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun AppointmentsScreenEmptyPreview() {
+    ChapuZappAndroidTheme {
+        AppointmentsContent(
+            appointments = emptyList(),
+            onAppointmentClick = {},
+            onSearchClick = {},
+            onCancelClick = {},
         )
     }
 }

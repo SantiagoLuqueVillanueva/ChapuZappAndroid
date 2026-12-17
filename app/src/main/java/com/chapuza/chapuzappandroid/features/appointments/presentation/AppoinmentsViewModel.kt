@@ -22,7 +22,7 @@ data class LocalAppointmentUi(
 )
 
 @HiltViewModel
-class AppointmentsViewModel @Inject constructor(
+class LocalAppointmentsViewModel @Inject constructor(
     private val repository: LocalDataRepository,
 ) : ViewModel() {
     val appointments: StateFlow<List<LocalAppointmentUi>> =
@@ -109,7 +109,6 @@ private fun SavedAppointmentWithProfessional.toUi(): LocalAppointmentUi {
             id = appointment.id.toInt(),
             service = appointment.service,
             professionalName = professional.name,
-            sector = professional.sector,
             date = appointment.date,
             price = appointment.price,
             status = parsedStatus,
