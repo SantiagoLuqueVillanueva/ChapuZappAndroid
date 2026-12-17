@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.CircularProgressIndicator
@@ -47,6 +48,7 @@ import com.chapuza.chapuzappandroid.features.auth.data.dto.UsuarioDto
 @Composable
 fun ProfileScreen(
     onSettingsClick: () -> Unit,
+    onFavoritesClick: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -65,6 +67,7 @@ fun ProfileScreen(
         is ProfileUiState.Success -> ProfileContent(
             usuario = state.usuario,
             onSettingsClick = onSettingsClick,
+            onFavoritesClick = onFavoritesClick,
         )
     }
 }
@@ -73,6 +76,7 @@ fun ProfileScreen(
 private fun ProfileContent(
     usuario: UsuarioDto,
     onSettingsClick: () -> Unit,
+    onFavoritesClick: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -126,6 +130,12 @@ private fun ProfileContent(
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Column {
+                ChapuListItem(
+                    icon = rememberVectorPainter(Icons.Outlined.FavoriteBorder),
+                    title = "Profesionales favoritos",
+                    onClick = onFavoritesClick,
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ChapuListItem(
                     icon = painterResource(R.drawable.ic_tune),
                     title = "Ajustes",

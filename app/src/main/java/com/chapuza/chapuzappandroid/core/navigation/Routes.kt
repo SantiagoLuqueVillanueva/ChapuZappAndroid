@@ -23,6 +23,9 @@ sealed class Routes(val route: String) {
     object RegisterRoute : Routes("register")
 
     @Serializable
+    object FavoritesRoute : Routes("favorites")
+
+    @Serializable
     data class ProfessionalDetailRoute(val professionalId: String) : Routes("professional_detail")
 
     @Serializable

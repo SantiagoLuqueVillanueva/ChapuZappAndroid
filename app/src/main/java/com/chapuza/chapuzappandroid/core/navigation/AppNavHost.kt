@@ -9,8 +9,8 @@ import androidx.navigation.toRoute
 import com.chapuza.chapuzappandroid.features.appointments.presentation.AppointmentsScreen
 import com.chapuza.chapuzappandroid.features.auth.presentation.LoginScreen
 import com.chapuza.chapuzappandroid.features.auth.presentation.RegisterScreen
-import com.chapuza.chapuzappandroid.features.booking.presentation.BookingConfirmationScreen
 import com.chapuza.chapuzappandroid.features.booking.presentation.BookingScreen
+import com.chapuza.chapuzappandroid.features.favorites.presentation.FavoritesScreen
 import com.chapuza.chapuzappandroid.features.home.presentation.HomeScreen
 import com.chapuza.chapuzappandroid.features.messages.presentation.MessagesScreen
 import com.chapuza.chapuzappandroid.features.professional_detail.presentation.ProfessionalDetailScreen
@@ -29,6 +29,11 @@ fun AppNavHost(
         startDestination = Routes.LoginRoute,
         modifier = modifier,
     ) {
+        composable<Routes.FavoritesRoute> {
+            FavoritesScreen(
+                onBackClick = { navController.popBackStack() },
+            )
+        }
         composable<Routes.LoginRoute> {
             LoginScreen(
                 onLoginSuccess = {
@@ -85,6 +90,7 @@ fun AppNavHost(
         composable<Routes.ProfileRoute> {
             ProfileScreen(
                 onSettingsClick = { navController.navigate(Routes.SettingsRoute) },
+                onFavoritesClick = { navController.navigate(Routes.FavoritesRoute) },
             )
         }
         composable<Routes.SettingsRoute> {
