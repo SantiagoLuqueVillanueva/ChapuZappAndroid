@@ -18,6 +18,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.chapuza.chapuzappandroid.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -31,6 +33,8 @@ fun AppointmentCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onCancel: (() -> Unit)? = null,
+    onReview: (() -> Unit)? = null,
+    reviewed: Boolean = false,
 ) {
     Surface(
         onClick = onClick,
@@ -70,6 +74,17 @@ fun AppointmentCard(
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${appointment.price} €", style = MaterialTheme.typography.titleMedium)
                     AppointmentStatusBadge(status = appointment.status)
+                }
+            }
+
+            if (onReview != null) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                TextButton(
+                    onClick = onReview,
+                    enabled = !reviewed,
+                    modifier = Modifier.align(Alignment.End).padding(horizontal = 8.dp),
+                ) {
+                    Text(stringResource(if (reviewed) R.string.review_done else R.string.review_action))
                 }
             }
 

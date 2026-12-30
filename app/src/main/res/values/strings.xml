@@ -37,4 +37,21 @@
     <string name="search_recent_title">RECENT SEARCHES</string>
     <string name="search_clear">Clear</string>
     <string name="search_popular_title">POPULAR NEAR YOU</string>
+    <string name="reviews_empty">No reviews yet</string>
+    <string name="reviews_error">Could not load reviews.</string>
+    <string name="review_retry">Retry</string>
+    <string name="review_previous">Previous</string>
+    <string name="review_next">Next</string>
+    <string name="review_title">Rate the service</string>
+    <string name="review_already">You have already reviewed this appointment.</string>
+    <string name="review_sent">Review published. Thank you!</string>
+    <string name="review_unavailable">This appointment cannot be reviewed.</string>
+    <string name="review_comment">Comment (optional)</string>
+    <string name="review_failed">Could not send your review. Please try again.</string>
+    <string name="review_sending">Sending…</string>
+    <string name="review_send">Submit</string>
+    <string name="review_close">Close</string>
+    <string name="review_score">%1$d out of 5 stars</string>
+    <string name="review_action">Rate service</string>
+    <string name="review_done">Reviewed</string>
 </resources>

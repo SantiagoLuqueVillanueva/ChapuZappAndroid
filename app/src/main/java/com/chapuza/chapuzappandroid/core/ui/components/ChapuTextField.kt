@@ -36,14 +36,16 @@ fun ChapuTextField(
     trailingIcon: (@Composable () -> Unit)? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     enabled: Boolean = true,
+    singleLine: Boolean = true,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         label = { Text(label) },
-        singleLine = true,
-        shape = CircleShape,
+        singleLine = singleLine,
+        maxLines = if (singleLine) 1 else 5,
+        shape = if (singleLine) CircleShape else MaterialTheme.shapes.large,
         enabled = enabled,
         isError = errorMessage != null,
         supportingText = errorMessage?.let { { Text(it) } },

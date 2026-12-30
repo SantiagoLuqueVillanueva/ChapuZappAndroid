@@ -42,6 +42,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.chapuza.chapuzappandroid.features.reviews.presentation.ReviewsSection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -94,7 +96,7 @@ private fun ProfessionalDetailContent(
     modifier: Modifier = Modifier,
 ) {
     var isFavorite by remember { mutableStateOf(false) }
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val context = LocalContext.current
     val tabs = listOf(
         stringResource(R.string.professional_tab_prices),
@@ -343,13 +345,7 @@ private fun ProfessionalDetailContent(
                         }
                     }
 
-                    1 -> {
-                        Text(
-                            text = "Valoración media: $professionalRating ★",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(16.dp),
-                        )
-                    }
+                    1 -> ReviewsSection(pro.idProfesional)
 
                     else -> {
                         Column(modifier = Modifier.fillMaxWidth()) {
