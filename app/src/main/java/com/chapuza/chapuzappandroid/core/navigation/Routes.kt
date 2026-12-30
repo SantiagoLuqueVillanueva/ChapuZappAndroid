@@ -35,4 +35,10 @@ sealed class Routes(val route: String) {
     object SearchRoute : Routes("search")
     @Serializable
     object SettingsRoute : Routes("settings")
+    @Serializable
+    data class ChatRoute(
+        val idConversacion: Int,
+        val interlocutorId: Int,
+        val nombre: String,
+    ) : Routes("chat")
 }
