@@ -10,6 +10,7 @@ import com.chapuza.chapuzappandroid.features.appointments.presentation.Appointme
 import com.chapuza.chapuzappandroid.features.auth.presentation.LoginScreen
 import com.chapuza.chapuzappandroid.features.auth.presentation.RegisterScreen
 import com.chapuza.chapuzappandroid.features.booking.presentation.BookingScreen
+import com.chapuza.chapuzappandroid.features.chat.presentation.ChatScreen
 import com.chapuza.chapuzappandroid.features.favorites.presentation.FavoritesScreen
 import com.chapuza.chapuzappandroid.features.home.presentation.HomeScreen
 import com.chapuza.chapuzappandroid.features.messages.presentation.MessagesScreen
@@ -117,7 +118,22 @@ fun AppNavHost(
             )
         }
         composable<Routes.MessagesRoute> {
-            MessagesScreen()
+            MessagesScreen(
+                onConversationClick = { conversacion ->
+                    navController.navigate(
+                        Routes.ChatRoute(
+                            idConversacion = conversacion.idConversacion,
+                            interlocutorId = conversacion.interlocutorId,
+                            nombre = conversacion.nombre,
+                        )
+                    )
+                },
+                onSearchProfessionals = { navController.navigate(Routes.SearchRoute) },
+
+            )
+        }
+        composable<Routes.ChatRoute> {
+            ChatScreen(onBack = { navController.popBackStack() })
         }
     }
 }
