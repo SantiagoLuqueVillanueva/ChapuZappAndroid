@@ -48,6 +48,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.chapuza.chapuzappandroid.features.reviews.presentation.ReviewFormDialog
+import com.chapuza.chapuzappandroid.features.reviews.presentation.ReviewFormViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chapuza.chapuzappandroid.core.data.local.entity.FavoriteProfessionalEntity
@@ -177,7 +180,10 @@ fun AppointmentsScreen(
     onSearchClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AppointmentsViewModel = hiltViewModel(),
+    reviewViewModel: ReviewFormViewModel = hiltViewModel(),
 ) {
+    val reviewed by reviewViewModel.reviewed.collectAsStateWithLifecycle()
+    ReviewFormDialog(reviewViewModel)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val appointmentToCancel by viewModel.appointmentToCancel.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
@@ -212,6 +218,8 @@ fun AppointmentsScreen(
             onAppointmentClick = onAppointmentClick,
             onSearchClick = onSearchClick,
             onCancelClick = viewModel::onCancelClick,
+            onReviewClick = reviewViewModel::open,
+            reviewed = reviewed,
             modifier = modifier,
         )
     }
@@ -254,8 +262,10 @@ fun AppointmentsContent(
     modifier: Modifier = Modifier,
     onFavoritesClick: (() -> Unit)? = null,
     onDeleteClick: ((Appointment) -> Unit)? = null,
+    onReviewClick: ((Int, Int) -> Unit)? = null,
+    reviewed: Set<Int> = emptySet(),
 ) {
-    var selectedTab by remember { mutableStateOf(0) }
+    var selectedTab by rememberSaveable { mutableStateOf(0) }
     val shown = appointments.filter { it.isUpcoming == (selectedTab == 0) }
     Column(
         modifier
@@ -309,9 +319,18 @@ fun AppointmentsContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
+                        val professionalId = appointment.professionalId
+                        val reviewAction: (() -> Unit)? = if (
+                            appointment.status == AppointmentStatus.Completed &&
+                            professionalId != null && onReviewClick != null
+                        ) {
+                            { onReviewClick(appointment.id, professionalId) }
+                        } else null
                         AppointmentCard(
                             appointment = appointment,
-                            onClick = { onAppointmentClick(appointment) },
+                            onClick = reviewAction ?: { onAppointmentClick(appointment) },
+                            onReview = reviewAction,
+                            reviewed = appointment.id in reviewed,
                             onCancel = if (appointment.isUpcoming && onCancelClick != null) {
                                 { onCancelClick(appointment) }
                             } else {

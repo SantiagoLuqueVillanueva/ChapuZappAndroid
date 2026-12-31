@@ -14,7 +14,8 @@ data class Appointment(
     val date: String,
     val price: Int,
     val status: AppointmentStatus,
-    val isUpcoming: Boolean
+    val isUpcoming: Boolean,
+    val professionalId: Int? = null,
 )
 
 val sampleAppointments: List<Appointment> = listOf(

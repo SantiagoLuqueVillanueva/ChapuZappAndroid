@@ -14,6 +14,7 @@ fun CitaDetalleDto.toAppointment(now: Instant = Instant.now()): Appointment {
     val appointmentStatus = estado.toAppointmentStatus()
     return Appointment(
         id = idCita,
+        professionalId = profesional.idProfesional,
         service = servicio.nombre,
         professionalName = profesional.nombre,
         date = start.toLocalText(),

@@ -37,4 +37,21 @@
     <string name="search_recent_title">BÚSQUEDAS RECIENTES</string>
     <string name="search_clear">Borrar</string>
     <string name="search_popular_title">POPULARES CERCA DE TI</string>
+    <string name="reviews_empty">Todavía no hay reseñas</string>
+    <string name="reviews_error">No se han podido cargar las reseñas.</string>
+    <string name="review_retry">Reintentar</string>
+    <string name="review_previous">Anterior</string>
+    <string name="review_next">Siguiente</string>
+    <string name="review_title">Valorar el servicio</string>
+    <string name="review_already">Ya has valorado esta cita.</string>
+    <string name="review_sent">Reseña publicada. ¡Gracias!</string>
+    <string name="review_unavailable">Esta cita no se puede valorar.</string>
+    <string name="review_comment">Comentario (opcional)</string>
+    <string name="review_failed">No se ha podido enviar la reseña. Vuelve a intentarlo.</string>
+    <string name="review_sending">Enviando…</string>
+    <string name="review_send">Enviar</string>
+    <string name="review_close">Cerrar</string>
+    <string name="review_score">%1$d de 5 estrellas</string>
+    <string name="review_action">Valorar servicio</string>
+    <string name="review_done">Cita valorada</string>
 </resources>
